@@ -1,0 +1,286 @@
+{
+  "entities": {
+    "FlightStrip": {
+      "title": "FlightStrip",
+      "description": "Metadata and verified movement summary of one handwritten flight progress strip (FPS) shared across the AirNav Semarang team.",
+      "type": "object",
+      "properties": {
+        "workspaceId": {
+          "type": "string",
+          "enum": ["airnav-semarang-fps"],
+          "description": "Shared workspace scope identifier."
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["team"],
+          "description": "Visibility scope for all verified team members."
+        },
+        "callsign": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Aircraft callsign or registration, or UNREADABLE."
+        },
+        "stripDateUtc": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 20,
+          "description": "UTC date stamp formatted as YYYY-MM-DD or UNREADABLE."
+        },
+        "firstContactUtc": {
+          "type": "string",
+          "maxLength": 16,
+          "description": "First contact time in HH:mm UTC, empty string, or UNREADABLE."
+        },
+        "runwayTakeoff": {
+          "type": "string",
+          "maxLength": 16,
+          "description": "Takeoff runway box value such as 13, 31, empty, or UNREADABLE."
+        },
+        "runwayLanding": {
+          "type": "string",
+          "maxLength": 16,
+          "description": "Landing runway box value such as 13, 31, T/G, empty, or UNREADABLE."
+        },
+        "isTouchAndGo": {
+          "type": "boolean",
+          "description": "Whether the strip records Touch and Go (T/G) operations."
+        },
+        "aircraftCategory": {
+          "type": "string",
+          "enum": ["fixed_wing", "helicopter", "unknown"],
+          "description": "Optional operator classification of aircraft type."
+        },
+        "areaRemarks": {
+          "type": "string",
+          "maxLength": 240,
+          "description": "Training area or remarks from the rightmost column of the strip."
+        },
+        "imageFingerprint": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 80,
+          "description": "SHA-256 fingerprint hash of the uploaded strip image for duplicate detection."
+        },
+        "sampleAssetPath": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Optional local static asset path when originated from one of the 5 sample strips."
+        },
+        "reviewStatus": {
+          "type": "string",
+          "enum": ["confirmed", "unreviewed"],
+          "description": "Whether an operator confirmed this strip for official movement counts."
+        },
+        "hasWarnings": {
+          "type": "boolean",
+          "description": "True if alternation, duplicate, unreadable, or unknown warnings are active."
+        },
+        "warningCodes": {
+          "type": "array",
+          "description": "Bounded list of active warning codes."
+        },
+        "movementTakeoffCount": {
+          "type": "integer",
+          "description": "Deterministic count of TAKEOFF events (each = 1)."
+        },
+        "movementLandingCount": {
+          "type": "integer",
+          "description": "Deterministic count of LANDING events (each = 1)."
+        },
+        "movementTotalCount": {
+          "type": "integer",
+          "description": "Sum of takeoff and landing movements."
+        },
+        "eventCount": {
+          "type": "integer",
+          "description": "Total number of recorded events in the events subcollection."
+        },
+        "unknownEventCount": {
+          "type": "integer",
+          "description": "Total number of UNKNOWN events."
+        },
+        "doubtfulEventCount": {
+          "type": "integer",
+          "description": "Total number of events marked doubtful or UNREADABLE."
+        },
+        "eventDigests": {
+          "type": "array",
+          "description": "Compact bounded list (<=80) of HH:mm|TYPE strings for zero-N+1 hourly UTC/WIB reporting."
+        },
+        "createdByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Firebase Auth UID of the operator who first saved the strip."
+        },
+        "createdByName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Display name of the creator (no PII email)."
+        },
+        "updatedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Firebase Auth UID of the operator who last updated the strip."
+        },
+        "updatedByName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Display name of the last editor (no PII email)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": [
+        "workspaceId",
+        "visibility",
+        "callsign",
+        "stripDateUtc",
+        "firstContactUtc",
+        "runwayTakeoff",
+        "runwayLanding",
+        "isTouchAndGo",
+        "aircraftCategory",
+        "areaRemarks",
+        "imageFingerprint",
+        "sampleAssetPath",
+        "reviewStatus",
+        "hasWarnings",
+        "warningCodes",
+        "movementTakeoffCount",
+        "movementLandingCount",
+        "movementTotalCount",
+        "eventCount",
+        "unknownEventCount",
+        "doubtfulEventCount",
+        "eventDigests",
+        "createdByUid",
+        "createdByName",
+        "updatedByUid",
+        "updatedByName",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StripEvent": {
+      "title": "StripEvent",
+      "description": "One chronologically sorted event extracted from a Flight Progress Strip.",
+      "type": "object",
+      "properties": {
+        "stripId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Parent FlightStrip document ID."
+        },
+        "workspaceId": {
+          "type": "string",
+          "enum": ["airnav-semarang-fps"],
+          "description": "Shared workspace scope identifier."
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["team"],
+          "description": "Visibility scope matching parent strip."
+        },
+        "timeUtc": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 16,
+          "description": "UTC time in HH:mm format or UNREADABLE."
+        },
+        "eventType": {
+          "type": "string",
+          "enum": ["TAKEOFF", "LANDING", "ENGINE_START", "TAXI", "UNKNOWN"],
+          "description": "Classified flight event type."
+        },
+        "rawText": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Raw text read from the handwritten cell."
+        },
+        "sourceCell": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Column or pair descriptor from the strip layout."
+        },
+        "isDoubtful": {
+          "type": "boolean",
+          "description": "True when unreadable, low confidence, or manually flagged."
+        },
+        "doubtReason": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Indonesian explanation of why the event requires review."
+        },
+        "isCrossedOut": {
+          "type": "boolean",
+          "description": "True when item appears crossed out on paper."
+        },
+        "isLastMarkedTg": {
+          "type": "boolean",
+          "description": "True for the marked last time entry on a T/G strip (forced UNKNOWN)."
+        },
+        "reviewedByUser": {
+          "type": "boolean",
+          "description": "True once operator verified this row."
+        },
+        "sortOrder": {
+          "type": "integer",
+          "description": "Zero-based chronological order (landing first on same minute)."
+        },
+        "createdByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "UID of user who saved this event row."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": [
+        "stripId",
+        "workspaceId",
+        "visibility",
+        "timeUtc",
+        "eventType",
+        "rawText",
+        "sourceCell",
+        "isDoubtful",
+        "doubtReason",
+        "isCrossedOut",
+        "isLastMarkedTg",
+        "reviewedByUser",
+        "sortOrder",
+        "createdByUid",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/strips/{stripId}": {
+      "schema": { "$ref": "#/entities/FlightStrip" },
+      "description": "Shared AirNav Semarang team flight progress strip headers, movement counts, and compact event digests."
+    },
+    "/strips/{stripId}/events/{eventId}": {
+      "schema": { "$ref": "#/entities/StripEvent" },
+      "description": "Normalized chronological events belonging to a specific flight progress strip."
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "FPS Movement Counter",
+  "description": "Aplikasi web mobile-first untuk mendigitalisasi Flight Progress Strip (FPS) tulisan tangan dengan OCR AI, memverifikasi pergerakan termasuk Touch & Go, dan menyajikan laporan trafik per jam (UTC & WIB) untuk AirNav Semarang.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,328 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidOptionalString(val, maxLen) {
+      return val is string && val.size() <= maxLen;
+    }
+
+    function isValidNonEmptyString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidWarningCodes(codes) {
+      return codes is list
+        && codes.size() <= 10
+        && codes.hasOnly([
+          'NON_ALTERNATING',
+          'POSSIBLE_DUPLICATE',
+          'UNREADABLE_FIELDS',
+          'HAS_UNKNOWN_EVENTS',
+          'LOW_CONFIDENCE'
+        ]);
+    }
+
+    function isValidEventDigests(digests) {
+      return digests is list
+        && digests.size() <= 80
+        && (digests.size() == 0 || (digests[0] is string && digests[0].size() <= 32));
+    }
+
+    function isValidStrip(data) {
+      return data.keys().hasAll([
+          'workspaceId',
+          'visibility',
+          'callsign',
+          'stripDateUtc',
+          'firstContactUtc',
+          'runwayTakeoff',
+          'runwayLanding',
+          'isTouchAndGo',
+          'aircraftCategory',
+          'areaRemarks',
+          'imageFingerprint',
+          'sampleAssetPath',
+          'reviewStatus',
+          'hasWarnings',
+          'warningCodes',
+          'movementTakeoffCount',
+          'movementLandingCount',
+          'movementTotalCount',
+          'eventCount',
+          'unknownEventCount',
+          'doubtfulEventCount',
+          'eventDigests',
+          'createdByUid',
+          'createdByName',
+          'updatedByUid',
+          'updatedByName',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'workspaceId',
+          'visibility',
+          'callsign',
+          'stripDateUtc',
+          'firstContactUtc',
+          'runwayTakeoff',
+          'runwayLanding',
+          'isTouchAndGo',
+          'aircraftCategory',
+          'areaRemarks',
+          'imageFingerprint',
+          'sampleAssetPath',
+          'reviewStatus',
+          'hasWarnings',
+          'warningCodes',
+          'movementTakeoffCount',
+          'movementLandingCount',
+          'movementTotalCount',
+          'eventCount',
+          'unknownEventCount',
+          'doubtfulEventCount',
+          'eventDigests',
+          'createdByUid',
+          'createdByName',
+          'updatedByUid',
+          'updatedByName',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.workspaceId == 'airnav-semarang-fps'
+        && data.visibility == 'team'
+        && isValidNonEmptyString(data.callsign, 1, 40)
+        && isValidNonEmptyString(data.stripDateUtc, 4, 20)
+        && isValidOptionalString(data.firstContactUtc, 16)
+        && isValidOptionalString(data.runwayTakeoff, 16)
+        && isValidOptionalString(data.runwayLanding, 16)
+        && data.isTouchAndGo is bool
+        && data.aircraftCategory in ['fixed_wing', 'helicopter', 'unknown']
+        && isValidOptionalString(data.areaRemarks, 240)
+        && isValidNonEmptyString(data.imageFingerprint, 4, 80)
+        && isValidOptionalString(data.sampleAssetPath, 160)
+        && data.reviewStatus in ['confirmed', 'unreviewed']
+        && data.hasWarnings is bool
+        && isValidWarningCodes(data.warningCodes)
+        && data.movementTakeoffCount is int
+        && data.movementTakeoffCount >= 0
+        && data.movementTakeoffCount <= 100
+        && data.movementLandingCount is int
+        && data.movementLandingCount >= 0
+        && data.movementLandingCount <= 100
+        && data.movementTotalCount is int
+        && data.movementTotalCount == data.movementTakeoffCount + data.movementLandingCount
+        && data.eventCount is int
+        && data.eventCount >= 0
+        && data.eventCount <= 80
+        && data.unknownEventCount is int
+        && data.unknownEventCount >= 0
+        && data.unknownEventCount <= 80
+        && data.doubtfulEventCount is int
+        && data.doubtfulEventCount >= 0
+        && data.doubtfulEventCount <= 80
+        && isValidEventDigests(data.eventDigests)
+        && isValidNonEmptyString(data.createdByUid, 1, 128)
+        && isValidNonEmptyString(data.createdByName, 1, 80)
+        && isValidNonEmptyString(data.updatedByUid, 1, 128)
+        && isValidNonEmptyString(data.updatedByName, 1, 80)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidEvent(data, pathStripId) {
+      return data.keys().hasAll([
+          'stripId',
+          'workspaceId',
+          'visibility',
+          'timeUtc',
+          'eventType',
+          'rawText',
+          'sourceCell',
+          'isDoubtful',
+          'doubtReason',
+          'isCrossedOut',
+          'isLastMarkedTg',
+          'reviewedByUser',
+          'sortOrder',
+          'createdByUid',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'stripId',
+          'workspaceId',
+          'visibility',
+          'timeUtc',
+          'eventType',
+          'rawText',
+          'sourceCell',
+          'isDoubtful',
+          'doubtReason',
+          'isCrossedOut',
+          'isLastMarkedTg',
+          'reviewedByUser',
+          'sortOrder',
+          'createdByUid',
+          'updatedAt'
+        ])
+        && data.stripId == pathStripId
+        && isValidId(data.stripId)
+        && data.workspaceId == 'airnav-semarang-fps'
+        && data.visibility == 'team'
+        && isValidNonEmptyString(data.timeUtc, 4, 16)
+        && data.eventType in ['TAKEOFF', 'LANDING', 'ENGINE_START', 'TAXI', 'UNKNOWN']
+        && isValidOptionalString(data.rawText, 120)
+        && isValidOptionalString(data.sourceCell, 80)
+        && data.isDoubtful is bool
+        && isValidOptionalString(data.doubtReason, 200)
+        && data.isCrossedOut is bool
+        && data.isLastMarkedTg is bool
+        && data.reviewedByUser is bool
+        && data.sortOrder is int
+        && data.sortOrder >= 0
+        && data.sortOrder <= 200
+        && isValidNonEmptyString(data.createdByUid, 1, 128)
+        && data.updatedAt is timestamp;
+    }
+
+    match /strips/{stripId} {
+      allow get: if isVerifiedUser()
+        && isValidId(stripId)
+        && existing().workspaceId == 'airnav-semarang-fps'
+        && existing().visibility == 'team';
+
+      allow list: if isVerifiedUser()
+        && resource.data.workspaceId == 'airnav-semarang-fps'
+        && resource.data.visibility == 'team';
+
+      allow create: if isVerifiedUser()
+        && isValidId(stripId)
+        && isValidStrip(incoming())
+        && incoming().createdByUid == request.auth.uid
+        && incoming().updatedByUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidId(stripId)
+        && isValidStrip(incoming())
+        && existing().workspaceId == 'airnav-semarang-fps'
+        && existing().visibility == 'team'
+        && incoming().workspaceId == existing().workspaceId
+        && incoming().visibility == existing().visibility
+        && incoming().createdByUid == existing().createdByUid
+        && incoming().createdByName == existing().createdByName
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedByUid == request.auth.uid
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'callsign',
+          'stripDateUtc',
+          'firstContactUtc',
+          'runwayTakeoff',
+          'runwayLanding',
+          'isTouchAndGo',
+          'aircraftCategory',
+          'areaRemarks',
+          'imageFingerprint',
+          'sampleAssetPath',
+          'reviewStatus',
+          'hasWarnings',
+          'warningCodes',
+          'movementTakeoffCount',
+          'movementLandingCount',
+          'movementTotalCount',
+          'eventCount',
+          'unknownEventCount',
+          'doubtfulEventCount',
+          'eventDigests',
+          'updatedByUid',
+          'updatedByName',
+          'updatedAt'
+        ]);
+
+      allow delete: if isVerifiedUser()
+        && isValidId(stripId)
+        && existing().workspaceId == 'airnav-semarang-fps'
+        && existing().visibility == 'team'
+        && (existing().createdByUid == request.auth.uid || existing().reviewStatus == 'unreviewed');
+
+      match /events/{eventId} {
+        allow get: if isVerifiedUser()
+          && isValidId(stripId)
+          && isValidId(eventId)
+          && existing().workspaceId == 'airnav-semarang-fps'
+          && existing().visibility == 'team';
+
+        allow list: if isVerifiedUser()
+          && resource.data.workspaceId == 'airnav-semarang-fps'
+          && resource.data.visibility == 'team'
+          && resource.data.stripId == stripId;
+
+        allow create: if isVerifiedUser()
+          && isValidId(stripId)
+          && isValidId(eventId)
+          && isValidEvent(incoming(), stripId)
+          && incoming().createdByUid == request.auth.uid
+          && incoming().updatedAt == request.time
+          && existsAfter(/databases/$(database)/documents/strips/$(stripId));
+
+        allow update: if isVerifiedUser()
+          && isValidId(stripId)
+          && isValidId(eventId)
+          && isValidEvent(incoming(), stripId)
+          && existing().workspaceId == 'airnav-semarang-fps'
+          && existing().visibility == 'team'
+          && incoming().stripId == existing().stripId
+          && incoming().workspaceId == existing().workspaceId
+          && incoming().visibility == existing().visibility
+          && incoming().createdByUid == existing().createdByUid
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'timeUtc',
+            'eventType',
+            'rawText',
+            'sourceCell',
+            'isDoubtful',
+            'doubtReason',
+            'isCrossedOut',
+            'isLastMarkedTg',
+            'reviewedByUser',
+            'sortOrder',
+            'updatedAt'
+          ])
+          && exists(/databases/$(database)/documents/strips/$(stripId));
+
+        allow delete: if isVerifiedUser()
+          && isValidId(stripId)
+          && isValidId(eventId)
+          && existing().workspaceId == 'airnav-semarang-fps'
+          && existing().visibility == 'team';
+      }
+    }
+  }
+}
